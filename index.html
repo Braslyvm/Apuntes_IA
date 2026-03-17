@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Apuntes</title>
+
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    display: flex;
+    height: 100vh;
+}
+
+/* SIDEBAR */
+#sidebar {
+    width: 250px;
+    background: #1e1e1e;
+    color: white;
+    overflow-y: auto;
+    padding: 10px;
+    transition: transform 0.3s ease;
+}
+
+#sidebar h2 {
+    font-size: 18px;
+    margin-bottom: 10px;
+}
+
+.file {
+    padding: 8px;
+    cursor: pointer;
+    border-radius: 5px;
+}
+
+.file:hover {
+    background: #333;
+}
+
+/* CONTENIDO */
+#main {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+}
+
+#content {
+    max-width: 800px;
+    margin: auto;
+}
+
+/* BOTÓN MENÚ */
+#menuBtn {
+    display: none;
+    position: fixed;
+    top: 10px;
+    left: 10px;
+    background: #222;
+    color: white;
+    border: none;
+    padding: 10px;
+    font-size: 18px;
+    border-radius: 5px;
+    z-index: 1000;
+}
+
+/* MARKDOWN ESTILO */
+#content h1, #content h2 {
+    color: #2c3e50;
+}
+
+#content pre {
+    background: #f4f4f4;
+    padding: 10px;
+    overflow-x: auto;
+}
+
+#content code {
+    background: #eee;
+    padding: 2px 5px;
+}
+
+#content img {
+    max-width: 100%;
+}
+
+/* 📱 RESPONSIVE */
+@media (max-width: 768px) {
+    #sidebar {
+        position: fixed;
+        height: 100%;
+        transform: translateX(-100%);
+        z-index: 999;
+    }
+
+    #sidebar.active {
+        transform: translateX(0);
+    }
+
+    #menuBtn {
+        display: block;
+    }
+
+    body {
+        flex-direction: column;
+    }
+
+    #main {
+        padding-top: 50px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<button id="menuBtn">☰</button>
+
+<div id="sidebar">
+    <h2>📂 Apuntes</h2>
+    <div id="fileList"></div>
+</div>
+
+<div id="main">
+    <div id="content">Selecciona un apunte 👈</div>
+</div>
+
+<script>
+const fileList = document.getElementById("fileList");
+const content = document.getElementById("content");
+const sidebar = document.getElementById("sidebar");
+const menuBtn = document.getElementById("menuBtn");
+
+// Toggle menú móvil
+menuBtn.onclick = () => {
+    sidebar.classList.toggle("active");
+};
+
+// Cargar lista
+fetch("lista.json")
+    .then(res => res.json())
+    .then(files => {
+
+        files.forEach(file => {
+            const item = document.createElement("div");
+            item.textContent = file;
+            item.className = "file";
+
+            item.onclick = () => {
+                fetch(file)
+                    .then(res => res.text())
+                    .then(md => {
+                        content.innerHTML = marked.parse(md);
+
+                        // Cerrar menú en móvil
+                        sidebar.classList.remove("active");
+                    });
+            };
+
+            fileList.appendChild(item);
+        });
+
+    });
+</script>
+
+</body>
+</html>
