@@ -2,172 +2,727 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<title>Apuntes</title>
-
-<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agente Pacman — Documentación</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Space+Mono:wght@400;700&family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&display=swap" rel="stylesheet">
 <style>
-* {
-    box-sizing: border-box;
+:root {
+  --bg: #0a0a14;
+  --bg-2: #11111d;
+  --ink: #f4e9c8;
+  --ink-dim: #a89e80;
+  --yellow: #ffcc00;
+  --pink: #ff61c7;
+  --cyan: #00e5ff;
+  --red: #ff3b3b;
+  --grid: rgba(255, 204, 0, 0.06);
+  --border: rgba(255, 204, 0, 0.18);
 }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 
 body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    display: flex;
-    height: 100vh;
+  font-family: 'Fraunces', Georgia, serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.65;
+  overflow-x: hidden;
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 32px 32px;
+  background-position: -1px -1px;
 }
 
-/* SIDEBAR */
-#sidebar {
-    width: 250px;
-    background: #1e1e1e;
-    color: white;
-    overflow-y: auto;
-    padding: 10px;
-    transition: transform 0.3s ease;
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse at top, rgba(255, 204, 0, 0.08), transparent 60%);
+  pointer-events: none;
+  z-index: 0;
 }
 
-#sidebar h2 {
-    font-size: 18px;
-    margin-bottom: 10px;
+.wrap {
+  position: relative;
+  z-index: 1;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 24px 20px 80px;
 }
 
-.file {
-    padding: 8px;
-    cursor: pointer;
-    border-radius: 5px;
+/* HEADER */
+.hero {
+  border: 1px solid var(--border);
+  background: linear-gradient(180deg, rgba(255, 204, 0, 0.04), transparent);
+  padding: 32px 22px;
+  margin-bottom: 28px;
+  position: relative;
+  overflow: hidden;
 }
 
-.file:hover {
-    background: #333;
+.hero::before {
+  content: "● ● ● ●";
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  font-family: 'VT323', monospace;
+  color: var(--yellow);
+  letter-spacing: 6px;
+  font-size: 14px;
+  opacity: 0.7;
 }
 
-/* CONTENIDO */
-#main {
-    flex: 1;
-    overflow-y: auto;
-    padding: 20px;
+.tag {
+  font-family: 'VT323', monospace;
+  font-size: 18px;
+  color: var(--yellow);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
 }
 
-#content {
-    max-width: 800px;
-    margin: auto;
+h1 {
+  font-family: 'Fraunces', serif;
+  font-weight: 900;
+  font-size: clamp(38px, 9vw, 72px);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  margin-bottom: 18px;
+  color: var(--ink);
 }
 
-/* BOTÓN MENÚ */
-#menuBtn {
-    display: none;
-    position: fixed;
-    top: 10px;
-    left: 10px;
-    background: #222;
-    color: white;
-    border: none;
-    padding: 10px;
-    font-size: 18px;
-    border-radius: 5px;
-    z-index: 1000;
+h1 .accent {
+  color: var(--yellow);
+  font-style: italic;
 }
 
-/* MARKDOWN ESTILO */
-#content h1, #content h2 {
-    color: #2c3e50;
+.lede {
+  font-size: clamp(15px, 4vw, 18px);
+  color: var(--ink-dim);
+  max-width: 60ch;
+  font-weight: 400;
 }
 
-#content pre {
-    background: #f4f4f4;
-    padding: 10px;
-    overflow-x: auto;
+/* PACMAN ANIMATION */
+.pac-strip {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px dashed var(--border);
+  overflow: hidden;
 }
 
-#content code {
-    background: #eee;
-    padding: 2px 5px;
+.pacman {
+  width: 22px;
+  height: 22px;
+  background: var(--yellow);
+  border-radius: 50%;
+  flex-shrink: 0;
+  clip-path: polygon(100% 25%, 50% 50%, 100% 75%, 100% 100%, 0 100%, 0 0, 100% 0);
+  animation: chomp 0.4s steps(2) infinite, move 6s linear infinite;
 }
 
-#content img {
-    max-width: 100%;
+.dots {
+  display: flex;
+  gap: 14px;
+  flex: 1;
 }
 
-/* 📱 RESPONSIVE */
-@media (max-width: 768px) {
-    #sidebar {
-        position: fixed;
-        height: 100%;
-        transform: translateX(-100%);
-        z-index: 999;
-    }
+.dots span {
+  width: 6px;
+  height: 6px;
+  background: var(--ink-dim);
+  border-radius: 50%;
+  flex-shrink: 0;
+}
 
-    #sidebar.active {
-        transform: translateX(0);
-    }
+.ghost {
+  font-family: 'VT323', monospace;
+  font-size: 22px;
+  color: var(--pink);
+  flex-shrink: 0;
+}
 
-    #menuBtn {
-        display: block;
-    }
+@keyframes chomp {
+  0%, 100% { clip-path: polygon(100% 25%, 50% 50%, 100% 75%, 100% 100%, 0 100%, 0 0, 100% 0); }
+  50% { clip-path: polygon(100% 0, 50% 50%, 100% 100%, 100% 100%, 0 100%, 0 0, 100% 0); }
+}
 
-    body {
-        flex-direction: column;
-    }
+@keyframes move {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(8px); }
+}
 
-    #main {
-        padding-top: 50px;
-    }
+/* TOC */
+.toc {
+  border: 1px solid var(--border);
+  padding: 20px 22px;
+  margin-bottom: 36px;
+  background: var(--bg-2);
+}
+
+.toc-title {
+  font-family: 'VT323', monospace;
+  font-size: 20px;
+  color: var(--yellow);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+
+.toc ol {
+  list-style: none;
+  counter-reset: toc;
+}
+
+.toc li {
+  counter-increment: toc;
+  padding: 6px 0;
+  border-bottom: 1px dotted rgba(255, 204, 0, 0.1);
+  font-size: 15px;
+}
+
+.toc li:last-child { border-bottom: none; }
+
+.toc li::before {
+  content: counter(toc, decimal-leading-zero);
+  font-family: 'Space Mono', monospace;
+  color: var(--yellow);
+  margin-right: 12px;
+  font-size: 13px;
+}
+
+.toc a {
+  color: var(--ink);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.toc a:hover, .toc a:focus { color: var(--yellow); }
+
+/* SECTIONS */
+section {
+  margin-bottom: 48px;
+  scroll-margin-top: 20px;
+}
+
+h2 {
+  font-family: 'Fraunces', serif;
+  font-size: clamp(26px, 6vw, 36px);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  margin-bottom: 16px;
+  position: relative;
+  padding-left: 18px;
+}
+
+h2::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 4px;
+  background: var(--yellow);
+}
+
+h2 .num {
+  font-family: 'VT323', monospace;
+  font-size: 0.55em;
+  color: var(--yellow);
+  display: block;
+  letter-spacing: 3px;
+  margin-bottom: 4px;
+  font-weight: 400;
+}
+
+p {
+  margin-bottom: 16px;
+  font-size: clamp(15px, 4vw, 17px);
+}
+
+p code, li code {
+  font-family: 'Space Mono', monospace;
+  background: rgba(255, 204, 0, 0.1);
+  color: var(--yellow);
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-size: 0.85em;
+  word-break: break-word;
+}
+
+strong { color: var(--yellow); font-weight: 600; }
+
+ul, ol {
+  margin: 0 0 18px 22px;
+  font-size: clamp(15px, 4vw, 17px);
+}
+
+ul li, ol li { margin-bottom: 8px; }
+
+/* CODE BLOCKS */
+pre {
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--yellow);
+  padding: 16px 14px;
+  margin: 18px 0;
+  overflow-x: auto;
+  font-family: 'Space Mono', monospace;
+  font-size: 12.5px;
+  line-height: 1.55;
+  position: relative;
+  -webkit-overflow-scrolling: touch;
+}
+
+pre::before {
+  content: "PY";
+  position: absolute;
+  top: 6px;
+  right: 10px;
+  font-family: 'VT323', monospace;
+  font-size: 11px;
+  color: var(--ink-dim);
+  letter-spacing: 2px;
+}
+
+pre code {
+  color: var(--ink);
+  background: none;
+  padding: 0;
+  font-size: inherit;
+}
+
+.kw { color: var(--pink); }
+.fn { color: var(--cyan); }
+.str { color: var(--yellow); }
+.com { color: var(--ink-dim); font-style: italic; }
+.num-val { color: var(--red); }
+.self { color: #b388ff; }
+
+/* TABLES */
+.table-wrap {
+  overflow-x: auto;
+  margin: 18px 0;
+  border: 1px solid var(--border);
+  -webkit-overflow-scrolling: touch;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  min-width: 320px;
+}
+
+th, td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px dotted rgba(255, 204, 0, 0.15);
+}
+
+th {
+  background: rgba(255, 204, 0, 0.06);
+  font-family: 'VT323', monospace;
+  font-size: 16px;
+  color: var(--yellow);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  font-weight: 400;
+}
+
+td code {
+  font-family: 'Space Mono', monospace;
+  color: var(--cyan);
+  font-size: 0.9em;
+}
+
+tr:last-child td { border-bottom: none; }
+
+/* ORDERED PRIORITY LIST */
+.priority {
+  list-style: none;
+  margin-left: 0;
+  counter-reset: pri;
+}
+
+.priority li {
+  counter-increment: pri;
+  position: relative;
+  padding: 12px 14px 12px 48px;
+  margin-bottom: 8px;
+  background: var(--bg-2);
+  border-left: 2px solid var(--yellow);
+}
+
+.priority li::before {
+  content: counter(pri);
+  position: absolute;
+  left: 14px;
+  top: 12px;
+  font-family: 'VT323', monospace;
+  font-size: 24px;
+  color: var(--yellow);
+  line-height: 1;
+}
+
+/* CALLOUT */
+.callout {
+  border: 1px solid var(--pink);
+  background: rgba(255, 97, 199, 0.05);
+  padding: 16px 18px;
+  margin: 22px 0;
+  font-size: 15px;
+}
+
+.callout::before {
+  content: "👻 NOTA";
+  display: block;
+  font-family: 'VT323', monospace;
+  color: var(--pink);
+  letter-spacing: 2px;
+  margin-bottom: 6px;
+  font-size: 16px;
+}
+
+/* FOOTER */
+footer {
+  margin-top: 60px;
+  padding-top: 24px;
+  border-top: 1px dashed var(--border);
+  text-align: center;
+  font-family: 'VT323', monospace;
+  color: var(--ink-dim);
+  font-size: 16px;
+  letter-spacing: 2px;
+}
+
+footer .blink {
+  color: var(--yellow);
+  animation: blink 1s steps(2) infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar { height: 6px; width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-2); }
+::-webkit-scrollbar-thumb { background: var(--yellow); border-radius: 3px; }
+
+/* MOBILE TIGHTENING */
+@media (max-width: 480px) {
+  .wrap { padding: 16px 14px 60px; }
+  .hero { padding: 24px 16px; }
+  .toc, section { margin-bottom: 28px; }
+  pre { padding: 12px 10px; font-size: 11.5px; }
+  .priority li { padding-left: 42px; }
+  th, td { padding: 8px 10px; font-size: 13px; }
 }
 </style>
 </head>
-
 <body>
+<div class="wrap">
 
-<button id="menuBtn">☰</button>
+  <header class="hero">
+    <div class="tag">High Score · Documentación</div>
+    <h1>Agente <span class="accent">Pacman</span></h1>
+    <p class="lede">Una clase que combina control manual con una IA basada en búsqueda en anchura. Cada turno decide entre cazar fantasmas, buscar píldoras, comer puntos o escapar.</p>
+    <div class="pac-strip" aria-hidden="true">
+      <div class="pacman"></div>
+      <div class="dots">
+        <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <div class="ghost">ᗣ ᗣ</div>
+    </div>
+  </header>
 
-<div id="sidebar">
-    <h2>📂 Apuntes</h2>
-    <div id="fileList"></div>
+  <nav class="toc">
+    <div class="toc-title">★ Contenidos</div>
+    <ol>
+      <li><a href="#s1">Estructura y modos</a></li>
+      <li><a href="#s2">Ciclo de actualización</a></li>
+      <li><a href="#s3">Modo manual</a></li>
+      <li><a href="#s4">Movimiento y comer</a></li>
+      <li><a href="#s5">Cerebro de la IA</a></li>
+      <li><a href="#s6">Búsqueda BFS</a></li>
+      <li><a href="#s7">Zona de peligro</a></li>
+      <li><a href="#s8">Escape</a></li>
+      <li><a href="#s9">Túneles y validación</a></li>
+      <li><a href="#s10">Constantes y controles</a></li>
+    </ol>
+  </nav>
+
+  <section id="s1">
+    <h2><span class="num">// SECCIÓN 01</span>Estructura general y modos de juego</h2>
+    <p>La clase <code>Pacman</code> hereda de <code>Entidad</code> y puede operar en dos modos: <strong>manual</strong> (controlado por el usuario con teclas W/A/S/D) o <strong>automático</strong> (la IA decide a dónde ir). Esto se define en el constructor:</p>
+<pre><code><span class="kw">def</span> <span class="fn">__init__</span>(<span class="self">self</span>, x, y, modo=MODO_MANUAL):
+    <span class="kw">super</span>().__init__(x, y)
+    <span class="self">self</span>.puntos = <span class="num-val">0</span>
+    <span class="self">self</span>.pildoras = <span class="num-val">0</span>
+    <span class="self">self</span>.fantasmas_comidos = <span class="num-val">0</span>
+    <span class="self">self</span>.turnos_poder = <span class="num-val">0</span>
+    <span class="self">self</span>.direccion = (<span class="num-val">0</span>, <span class="num-val">0</span>)
+    <span class="self">self</span>.direccion_deseada = (<span class="num-val">0</span>, <span class="num-val">0</span>)
+    <span class="self">self</span>.configurar_modo(modo)</code></pre>
+
+    <p>Las variables de estado más importantes son:</p>
+    <ul>
+      <li><code>self.puntos</code>: puntaje acumulado.</li>
+      <li><code>self.pildoras</code>: cuántas píldoras de poder ha comido.</li>
+      <li><code>self.turnos_poder</code>: turnos restantes en los que Pacman puede comerse a los fantasmas (inicia en <code>TURNOS_PODER_PILDORA = 30</code>).</li>
+      <li><code>self.direccion</code>: dirección actual como tupla <code>(dx, dy)</code>.</li>
+      <li><code>self.direccion_deseada</code>: dirección que el jugador quiere, aunque no siempre sea posible aún.</li>
+    </ul>
+
+    <p>Las direcciones están definidas como constantes vectoriales:</p>
+<pre><code>ARRIBA = (<span class="num-val">0</span>, -<span class="num-val">1</span>)
+ABAJO = (<span class="num-val">0</span>, <span class="num-val">1</span>)
+IZQUIERDA = (-<span class="num-val">1</span>, <span class="num-val">0</span>)
+DERECHA = (<span class="num-val">1</span>, <span class="num-val">0</span>)</code></pre>
+  </section>
+
+  <section id="s2">
+    <h2><span class="num">// SECCIÓN 02</span>Ciclo de actualización por turno</h2>
+    <p>En cada turno se llama a <code>actualizar</code>, que es el método central. Decide qué dirección tomar según el modo y luego intenta mover a Pacman:</p>
+<pre><code><span class="kw">def</span> <span class="fn">actualizar</span>(<span class="self">self</span>, mapa, fantasmas=<span class="kw">None</span>, bloqueados=<span class="kw">None</span>):
+    <span class="self">self</span>._reducir_poder()
+    <span class="self">self</span>.bloqueados = bloqueados <span class="kw">or</span> <span class="kw">set</span>()
+
+    <span class="kw">if</span> <span class="self">self</span>.es_automatico():
+        direccion = <span class="self">self</span>._obtener_movimiento_automatico(mapa, fantasmas)
+    <span class="kw">else</span>:
+        direccion = <span class="self">self</span>._obtener_movimiento_manual(mapa)
+
+    <span class="kw">if</span> direccion != (<span class="num-val">0</span>, <span class="num-val">0</span>):
+        <span class="self">self</span>.direccion = direccion
+
+    <span class="kw">return</span> <span class="self">self</span>._mover_y_comer(direccion, mapa)</code></pre>
+    <p>Aquí ocurren tres cosas clave: se descuenta un turno de poder, se calcula la dirección según el modo, y se intenta mover y comer. El parámetro <code>bloqueados</code> representa casillas que Pacman no puede pisar.</p>
+  </section>
+
+  <section id="s3">
+    <h2><span class="num">// SECCIÓN 03</span>Modo manual</h2>
+    <p>En modo manual, Pacman intenta seguir la <code>direccion_deseada</code> que pidió el jugador. Si esa dirección choca contra una pared, mantiene la <code>direccion</code> anterior. Si esa tampoco sirve, se queda quieto:</p>
+<pre><code><span class="kw">def</span> <span class="fn">_obtener_movimiento_manual</span>(<span class="self">self</span>, mapa):
+    <span class="kw">if</span> <span class="self">self</span>._direccion_valida(<span class="self">self</span>.direccion_deseada, mapa):
+        <span class="self">self</span>.direccion = <span class="self">self</span>.direccion_deseada
+
+    <span class="kw">if</span> <span class="self">self</span>._direccion_valida(<span class="self">self</span>.direccion, mapa):
+        <span class="kw">return</span> <span class="self">self</span>.direccion
+
+    <span class="kw">return</span> (<span class="num-val">0</span>, <span class="num-val">0</span>)</code></pre>
+    <p>Este comportamiento es típico de Pacman: aunque pidas girar antes de llegar a la intersección, el giro se aplica solo cuando es válido.</p>
+  </section>
+
+  <section id="s4">
+    <h2><span class="num">// SECCIÓN 04</span>Movimiento real y comer</h2>
+    <p>Una vez decidida la dirección, <code>_mover_y_comer</code> calcula la nueva posición, la normaliza (para soportar túneles) y valida que no sea pared ni casilla bloqueada:</p>
+<pre><code><span class="kw">def</span> <span class="fn">_mover_y_comer</span>(<span class="self">self</span>, direccion, mapa):
+    <span class="kw">if</span> direccion == (<span class="num-val">0</span>, <span class="num-val">0</span>):
+        <span class="self">self</span>._comer_si_hay_consumible(mapa)
+        <span class="kw">return</span> <span class="kw">False</span>
+
+    dx, dy = direccion
+    nuevo_x, nuevo_y = <span class="self">self</span>._normalizar_posicion(
+        <span class="self">self</span>.x + dx, <span class="self">self</span>.y + dy, mapa)
+
+    <span class="kw">if</span> <span class="kw">not</span> <span class="self">self</span>._posicion_valida(nuevo_x, nuevo_y, mapa):
+        <span class="kw">return</span> <span class="kw">False</span>
+
+    <span class="self">self</span>.x = nuevo_x
+    <span class="self">self</span>.y = nuevo_y
+    <span class="self">self</span>._comer_si_hay_consumible(mapa)
+    <span class="kw">return</span> <span class="kw">True</span></code></pre>
+    <p>El consumo se delega a <code>_comer_si_hay_consumible</code>, que distingue entre comida normal (<strong>+10</strong> puntos) y píldora (<strong>+50</strong> puntos y activa el poder por 30 turnos):</p>
+<pre><code><span class="kw">def</span> <span class="fn">_comer_si_hay_consumible</span>(<span class="self">self</span>, mapa):
+    consumible = mapa.comer(<span class="self">self</span>.x, <span class="self">self</span>.y)
+
+    <span class="kw">if</span> consumible == mapa.COMIDA:
+        <span class="self">self</span>.puntos += <span class="self">self</span>.PUNTOS_COMIDA
+        <span class="kw">return</span> <span class="kw">True</span>
+
+    <span class="kw">if</span> consumible == mapa.PILDORA:
+        <span class="self">self</span>.puntos += <span class="self">self</span>.PUNTOS_PILDORA
+        <span class="self">self</span>.pildoras += <span class="num-val">1</span>
+        <span class="self">self</span>.turnos_poder = <span class="self">self</span>.TURNOS_PODER_PILDORA
+        <span class="kw">return</span> <span class="kw">True</span>
+
+    <span class="kw">return</span> <span class="kw">False</span></code></pre>
+  </section>
+
+  <section id="s5">
+    <h2><span class="num">// SECCIÓN 05</span>Modo automático: el cerebro de la IA</h2>
+    <p>Aquí está lo interesante. La IA decide su objetivo siguiendo una <strong>jerarquía de prioridades</strong> en <code>_resolver_objetivo_automatico</code>:</p>
+<pre><code><span class="kw">def</span> <span class="fn">_resolver_objetivo_automatico</span>(<span class="self">self</span>, mapa, fantasmas=<span class="kw">None</span>):
+    fantasmas = fantasmas <span class="kw">or</span> []
+
+    <span class="kw">if</span> <span class="self">self</span>.poder_activo() <span class="kw">and</span> fantasmas:
+        siguiente = <span class="self">self</span>._buscar_objetivo_mas_cercano(
+            mapa,
+            {(f.x, f.y) <span class="kw">for</span> f <span class="kw">in</span> fantasmas},
+        )
+        <span class="kw">if</span> siguiente <span class="kw">is not</span> <span class="kw">None</span>:
+            <span class="kw">return</span> siguiente
+
+    <span class="kw">if</span> <span class="self">self</span>._fantasma_cerca(fantasmas, distancia=<span class="num-val">5</span>):
+        siguiente = <span class="self">self</span>._buscar_pildora_segura(mapa, fantasmas)
+        <span class="kw">if</span> siguiente <span class="kw">is not</span> <span class="kw">None</span>:
+            <span class="kw">return</span> siguiente
+
+    siguiente = <span class="self">self</span>._buscar_comida_mas_cercana(mapa, fantasmas)
+    <span class="kw">if</span> siguiente <span class="kw">is not</span> <span class="kw">None</span>:
+        <span class="kw">return</span> siguiente
+
+    <span class="kw">if</span> fantasmas:
+        <span class="kw">return</span> <span class="self">self</span>._mejor_escape(mapa, fantasmas)
+
+    <span class="kw">return</span> <span class="kw">None</span></code></pre>
+    <p>El orden de decisión es:</p>
+    <ol class="priority">
+      <li><strong>Poder activo + fantasmas</strong> → los persigue para comérselos.</li>
+      <li><strong>Fantasma a 5 casillas o menos</strong> → busca una píldora de poder para defenderse.</li>
+      <li><strong>Sin peligro inmediato</strong> → busca la comida más cercana de forma segura.</li>
+      <li><strong>Nada de lo anterior</strong> → calcula la mejor ruta de escape.</li>
+    </ol>
+  </section>
+
+  <section id="s6">
+    <h2><span class="num">// SECCIÓN 06</span>Búsqueda en anchura (BFS)</h2>
+    <p>El corazón del modo automático es <code>_buscar_objetivo_mas_cercano</code>, que implementa <strong>BFS</strong> usando una <code>deque</code>. Esto garantiza encontrar el camino más corto en pasos hasta el objetivo:</p>
+<pre><code><span class="kw">def</span> <span class="fn">_buscar_objetivo_mas_cercano</span>(<span class="self">self</span>, mapa, objetivos,
+                                  fantasmas=<span class="kw">None</span>, radio_peligro=<span class="kw">None</span>):
+    <span class="kw">if</span> <span class="kw">not</span> objetivos:
+        <span class="kw">return</span> <span class="kw">None</span>
+
+    inicio = (<span class="self">self</span>.x, <span class="self">self</span>.y)
+    frontera = deque([(inicio, [])])
+    visitados = {inicio}
+    peligros = <span class="self">self</span>._posiciones_peligrosas(mapa, fantasmas, radio_peligro)
+
+    <span class="kw">while</span> frontera:
+        posicion, camino = frontera.popleft()
+
+        <span class="kw">if</span> posicion != inicio <span class="kw">and</span> posicion <span class="kw">in</span> objetivos \
+                <span class="kw">and</span> posicion <span class="kw">not in</span> peligros:
+            <span class="kw">return</span> camino[<span class="num-val">0</span>] <span class="kw">if</span> camino <span class="kw">else</span> posicion
+
+        <span class="kw">for</span> direccion <span class="kw">in</span> (ARRIBA, ABAJO, IZQUIERDA, DERECHA):
+            dx, dy = direccion
+            siguiente = <span class="self">self</span>._normalizar_posicion(
+                posicion[<span class="num-val">0</span>] + dx, posicion[<span class="num-val">1</span>] + dy, mapa)
+
+            <span class="kw">if</span> siguiente <span class="kw">in</span> visitados: <span class="kw">continue</span>
+            <span class="kw">if</span> <span class="kw">not</span> <span class="self">self</span>._posicion_valida(*siguiente, mapa): <span class="kw">continue</span>
+            <span class="kw">if</span> siguiente <span class="kw">in</span> peligros: <span class="kw">continue</span>
+
+            visitados.add(siguiente)
+            frontera.append((siguiente, camino + [siguiente]))
+
+    <span class="kw">return</span> <span class="kw">None</span></code></pre>
+
+    <p>Las estructuras importantes son:</p>
+    <ul>
+      <li><code>frontera</code>: cola de posiciones por explorar, cada una con su camino acumulado.</li>
+      <li><code>visitados</code>: conjunto de posiciones ya analizadas para no repetir.</li>
+      <li><code>peligros</code>: conjunto de casillas a evitar porque están cerca de un fantasma.</li>
+    </ul>
+
+    <div class="callout">El método retorna <code>camino[0]</code>, es decir, solo el primer paso del camino más corto. Así Pacman se mueve una casilla por turno y recalcula en el siguiente.</div>
+  </section>
+
+  <section id="s7">
+    <h2><span class="num">// SECCIÓN 07</span>Zona de peligro</h2>
+    <p><code>_posiciones_peligrosas</code> define qué casillas están "calientes" alrededor de los fantasmas usando distancia Manhattan:</p>
+<pre><code><span class="kw">def</span> <span class="fn">_posiciones_peligrosas</span>(<span class="self">self</span>, mapa, fantasmas=<span class="kw">None</span>, radio=<span class="num-val">1</span>):
+    <span class="kw">if</span> <span class="self">self</span>.poder_activo() <span class="kw">or</span> fantasmas <span class="kw">is</span> <span class="kw">None</span> <span class="kw">or</span> radio <span class="kw">is</span> <span class="kw">None</span>:
+        <span class="kw">return</span> <span class="kw">set</span>()
+
+    peligros = <span class="kw">set</span>()
+    <span class="kw">for</span> fantasma <span class="kw">in</span> fantasmas:
+        fx, fy = fantasma.x, fantasma.y
+        <span class="kw">for</span> dy <span class="kw">in</span> <span class="kw">range</span>(-radio, radio + <span class="num-val">1</span>):
+            <span class="kw">for</span> dx <span class="kw">in</span> <span class="kw">range</span>(-radio, radio + <span class="num-val">1</span>):
+                <span class="kw">if</span> <span class="kw">abs</span>(dx) + <span class="kw">abs</span>(dy) > radio:
+                    <span class="kw">continue</span>
+                x, y = fx + dx, fy + dy
+                <span class="kw">if</span> <span class="self">self</span>._posicion_valida(x, y, mapa):
+                    peligros.add((x, y))
+    <span class="kw">return</span> peligros</code></pre>
+    <p>Si Pacman tiene poder, no hay zonas peligrosas (los fantasmas son comida). El radio se prueba en varios niveles: <code>(1, 0, None)</code> — primero evita casillas adyacentes a un fantasma, luego solo la casilla del fantasma, y finalmente sin restricciones si no hay otra opción.</p>
+  </section>
+
+  <section id="s8">
+    <h2><span class="num">// SECCIÓN 08</span>Escape</h2>
+    <p>Cuando no encuentra comida segura, <code>_mejor_escape</code> elige la dirección que <strong>maximiza la distancia mínima</strong> al fantasma más cercano:</p>
+<pre><code><span class="kw">return</span> <span class="kw">max</span>(
+    opciones,
+    key=<span class="kw">lambda</span> posicion: <span class="kw">min</span>(
+        <span class="self">self</span>._manhattan(posicion, (f.x, f.y))
+        <span class="kw">for</span> f <span class="kw">in</span> fantasmas
+    ),
+)</code></pre>
+    <p>Es decir, evalúa cada movimiento posible y elige el que lo aleje más del fantasma que tendría más cerca.</p>
+  </section>
+
+  <section id="s9">
+    <h2><span class="num">// SECCIÓN 09</span>Túneles y validación</h2>
+    <p><code>_normalizar_posicion</code> permite los túneles laterales típicos del Pacman clásico: si te sales por la izquierda, apareces por la derecha:</p>
+<pre><code><span class="kw">if</span> x < <span class="num-val">0</span>:
+    x = ancho - <span class="num-val">1</span>
+<span class="kw">elif</span> x >= ancho:
+    x = <span class="num-val">0</span></code></pre>
+    <p>Y <code>_posicion_valida</code> verifica que la casilla no sea muro, no esté bloqueada y esté dentro del mapa.</p>
+  </section>
+
+  <section id="s10">
+    <h2><span class="num">// SECCIÓN 10</span>Constantes y controles</h2>
+
+    <p>Constantes principales de la clase:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Constante</th><th>Valor</th><th>Descripción</th></tr></thead>
+        <tbody>
+          <tr><td><code>PUNTOS_COMIDA</code></td><td>10</td><td>Puntos por comida normal</td></tr>
+          <tr><td><code>PUNTOS_PILDORA</code></td><td>50</td><td>Puntos por píldora de poder</td></tr>
+          <tr><td><code>TURNOS_PODER_PILDORA</code></td><td>30</td><td>Duración del poder en turnos</td></tr>
+          <tr><td><code>MODO_MANUAL</code></td><td>"manual"</td><td>Controlado por el usuario</td></tr>
+          <tr><td><code>MODO_AUTOMATICO</code></td><td>"automatico"</td><td>Controlado por la IA</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>Controles en modo manual:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Tecla</th><th>Dirección</th><th>Vector</th></tr></thead>
+        <tbody>
+          <tr><td><code>W</code></td><td>Arriba</td><td><code>(0, -1)</code></td></tr>
+          <tr><td><code>S</code></td><td>Abajo</td><td><code>(0, 1)</code></td></tr>
+          <tr><td><code>A</code></td><td>Izquierda</td><td><code>(-1, 0)</code></td></tr>
+          <tr><td><code>D</code></td><td>Derecha</td><td><code>(1, 0)</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 style="margin-top: 40px;"><span class="num">// FIN</span>Resumen del flujo</h2>
+    <p>En modo manual, Pacman lee la tecla, intenta girar si es válido y avanza. En modo automático, en cada turno evalúa el contexto en este orden: cazar fantasmas si tiene poder, buscar una píldora si hay peligro cercano, comer comida segura, o escapar. Toda la búsqueda se basa en BFS para garantizar caminos óptimos, y la noción de "peligro" se modela como un halo alrededor de cada fantasma que la IA intenta evitar.</p>
+  </section>
+
+  <footer>
+    GAME OVER <span class="blink">▮</span> INSERT COIN
+  </footer>
+
 </div>
-
-<div id="main">
-    <div id="content">Selecciona un apunte 👈</div>
-</div>
-
-<script>
-const fileList = document.getElementById("fileList");
-const content = document.getElementById("content");
-const sidebar = document.getElementById("sidebar");
-const menuBtn = document.getElementById("menuBtn");
-
-// Toggle menú móvil
-menuBtn.onclick = () => {
-    sidebar.classList.toggle("active");
-};
-
-// Cargar lista
-fetch("lista.json")
-    .then(res => res.json())
-    .then(files => {
-
-        files.forEach(file => {
-            const item = document.createElement("div");
-            item.textContent = file;
-            item.className = "file";
-
-            item.onclick = () => {
-                fetch(file)
-                    .then(res => res.text())
-                    .then(md => {
-                        content.innerHTML = marked.parse(md);
-
-                        // Cerrar menú en móvil
-                        sidebar.classList.remove("active");
-                    });
-            };
-
-            fileList.appendChild(item);
-        });
-
-    });
-</script>
-
 </body>
 </html>
